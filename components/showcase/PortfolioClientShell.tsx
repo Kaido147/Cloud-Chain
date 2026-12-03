@@ -28,7 +28,7 @@ export function PortfolioClientShell() {
         <HeroPosterStage onOpenLightbox={setLightboxId} />
         <ProofGalleryStage onOpenLightbox={setLightboxId} />
         <TimelineSection onOpenLightbox={setLightboxId} />
-        <EcosystemAndTakeaways />
+        <EcosystemAndTakeaways onOpenLightbox={setLightboxId} />
         <FeedbackWall />
       </main>
 
@@ -53,7 +53,7 @@ export function PortfolioClientShell() {
               className="rounded-full border border-[#FAF5EC]/30 bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-[#FDBA74]"
               style={{ fontFamily: "var(--font-mono)" }}
             >
-              DS-0001 POSTER SYSTEM
+              STATIC PRESENTATION DECK · DS-0001
             </span>
           </div>
         </div>

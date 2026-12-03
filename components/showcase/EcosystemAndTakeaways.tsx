@@ -1,10 +1,23 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { BookOpen, Layers, Lock, Server, ShieldAlert } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Camera,
+  Layers,
+  Lock,
+  Pause,
+  Play,
+  Server,
+  ShieldAlert,
+} from "lucide-react";
 import {
   ECOSYSTEM_LAYERS,
+  getEvidenceById,
   IAS_SECURITY_PILLARS,
   STUDENT_REFLECTION,
   TAKEAWAYS,
@@ -12,17 +25,16 @@ import {
 } from "@/data/summit-data";
 import {
   CurvedHorizonRibbon,
+  DiagonalTickerRibbon,
+  GhostEchoHeadline,
   ScallopedCalloutCloud,
   ScriptSectionHeader,
   StarburstStamp,
 } from "@/components/poster/PosterPrimitives";
 
-const FILTER_TABS: Array<"All" | TakeawayCategory> = [
-  "All",
-  "Crypto & Bitcoin",
-  "Web3 & Stablecoins",
-  "Cloud & Discipline",
-];
+interface EcosystemAndTakeawaysProps {
+  onOpenLightbox: (evidenceId: string) => void;
+}
 
 const LAYER_BADGES = {
   saffron: "bg-[#F59E0B] text-[#1C1917]",
@@ -31,90 +43,106 @@ const LAYER_BADGES = {
   ember: "bg-[#EA580C] text-white",
 };
 
-const CATEGORY_STYLES: Record<TakeawayCategory, { pill: string; numBg: string }> = {
+const CATEGORY_THEME: Record<
+  TakeawayCategory,
+  { badge: string; cloud: "ember" | "violet" | "emerald"; activeRow: string }
+> = {
   "Crypto & Bitcoin": {
-    pill: "bg-[#FFEDD5] text-[#9A3412]",
-    numBg: "bg-[#EA580C] text-white",
+    badge: "bg-[#EA580C] text-white",
+    cloud: "ember",
+    activeRow: "bg-[#EA580C] text-white border-[#1C1917]",
   },
   "Web3 & Stablecoins": {
-    pill: "bg-[#F5F3FF] text-[#5B21B6]",
-    numBg: "bg-[#6D28D9] text-white",
+    badge: "bg-[#6D28D9] text-white",
+    cloud: "violet",
+    activeRow: "bg-[#6D28D9] text-white border-[#1C1917]",
   },
   "Cloud & Discipline": {
-    pill: "bg-[#ECFDF5] text-[#065F46]",
-    numBg: "bg-[#047857] text-white",
+    badge: "bg-[#047857] text-white",
+    cloud: "emerald",
+    activeRow: "bg-[#047857] text-white border-[#1C1917]",
   },
 };
 
-export function EcosystemAndTakeaways() {
-  const [activeFilter, setActiveFilter] = useState<"All" | TakeawayCategory>("All");
+export function EcosystemAndTakeaways({
+  onOpenLightbox,
+}: EcosystemAndTakeawaysProps) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(false);
 
-  const filteredTakeaways =
-    activeFilter === "All"
-      ? TAKEAWAYS
-      : TAKEAWAYS.filter((item) => item.category === activeFilter);
+  useEffect(() => {
+    if (!autoPlay) return;
+    const timer = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % TAKEAWAYS.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [autoPlay]);
+
+  const activeTakeaway = TAKEAWAYS[activeIdx] ?? TAKEAWAYS[0];
+  const activeStyle = CATEGORY_THEME[activeTakeaway.category];
+  const linkedPhoto = activeTakeaway.evidenceId
+    ? getEvidenceById(activeTakeaway.evidenceId)
+    : null;
 
   return (
     <>
       {/* =====================================================================
-          SECTION 03: ECOSYSTEM SYNTHESIS ("STACK" OBSIDIAN POSTER STAGE)
+          SECTION 03: CONCISE 4-LAYER ARCHITECTURE STACK ("STACK")
          ===================================================================== */}
       <section id="ecosystem" className="relative w-full scroll-mt-16 overflow-hidden">
         <div className="stage-obsidian relative pt-16 sm:pt-20 pb-2">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <ScriptSectionHeader
-              stepBadge="03 · ECOSYSTEM SYNTHESIS"
+              stepBadge="03 · ARCHITECTURE STACK"
               scriptEyebrow="Connecting All Four Talks"
-              headline="How the Entire Summit Interlocks Into One Stack"
-              description="Rather than four disconnected buzzwords, the CloudChain Summit revealed a unified 4-layer architecture—from resilient AWS cloud infrastructure up to human ownership and market discipline."
+              headline="Four Sessions, One Layered Stack"
               theme="dark"
             />
 
-            <div className="relative mt-10">
-              {/* Giant Outlined "STACK" Wordmark */}
+            <div className="relative mt-8">
               <div
-                className="pointer-events-none hidden md:flex justify-center -mb-16 relative z-10"
+                className="pointer-events-none hidden md:flex justify-center -mb-14 relative z-10"
                 aria-hidden="true"
               >
-                <span className="wordmark-ember-outlined text-[8rem] lg:text-[11rem] leading-none">
+                <span className="wordmark-ember-outlined text-[7.5rem] lg:text-[10rem] leading-none">
                   STACK
                 </span>
               </div>
 
-              {/* 4-Layer Architecture Cards overlapping "STACK" */}
-              <div className="relative z-20 grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
+              {/* Clean Stacked Architecture Bars (Scannable in 5 Seconds!) */}
+              <div className="relative z-20 space-y-3.5">
                 {ECOSYSTEM_LAYERS.map((item, idx) => (
                   <motion.div
                     key={item.layer}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 0.4, delay: idx * 0.08 }}
-                    className="print-avoid-break rounded-3xl border-[3.5px] border-[#FAF5EC] bg-[#211D1A]/95 p-6 shadow-[0_12px_28px_rgba(0,0,0,0.45)] flex flex-col justify-between"
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{ duration: 0.35, delay: idx * 0.06 }}
+                    className="print-avoid-break flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border-[3px] border-[#FAF5EC] bg-[#211D1A]/95 px-5 py-4 shadow-[0_8px_20px_rgba(0,0,0,0.4)]"
                   >
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider ${LAYER_BADGES[item.accent]}`}
-                          style={{ fontFamily: "var(--font-condensed)" }}
-                        >
-                          {item.layer}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FDBA74]">
-                          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                          {item.speakers}
-                        </span>
-                      </div>
-
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span
+                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider ${LAYER_BADGES[item.accent]}`}
+                        style={{ fontFamily: "var(--font-condensed)" }}
+                      >
+                        {item.layer}
+                      </span>
                       <h3
-                        className="mt-3.5 text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-[#FAF5EC] leading-tight"
+                        className="text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-[#FAF5EC]"
                         style={{ fontFamily: "var(--font-condensed)" }}
                       >
                         {item.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#E7E5E4]/85">
-                        {item.description}
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-4">
+                      <p className="text-xs sm:text-sm text-[#E7E5E4]/85 max-w-md">
+                        {item.summary}
                       </p>
+                      <span className="hidden lg:inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-[#FDBA74]">
+                        <Layers className="h-3 w-3" />
+                        {item.speakers}
+                      </span>
                     </div>
                   </motion.div>
                 ))}
@@ -123,7 +151,7 @@ export function EcosystemAndTakeaways() {
           </div>
 
           <CurvedHorizonRibbon
-            ribbonText="10 CORE SUMMIT TAKEAWAYS — INFORMATION ASSURANCE & SECURITY (IAS) LENS — STUDENT SYNTHESIS —"
+            ribbonText="04 · POSTER SPOTLIGHT TAKEAWAYS — SCAN ALL 10 IN 5 SECONDS — CLICK ANY SLIDE —"
             fillBelow="#FAF5EC"
             textColor="#FAF5EC"
             idSuffix="ecosystem"
@@ -133,232 +161,331 @@ export function EcosystemAndTakeaways() {
       </section>
 
       {/* =====================================================================
-          SECTION 04: 10 CORE TAKEAWAYS ("LEARNED" POSTER GRID)
+          SECTION 04: REDESIGNED TAKEAWAYS — POSTER SPOTLIGHT + 5-SEC PLAYLIST
          ===================================================================== */}
       <section
         id="takeaways"
-        className="surface-parchment-grid relative w-full scroll-mt-16 pt-12 sm:pt-16 pb-16 sm:pb-20"
+        className="surface-parchment-grid relative w-full scroll-mt-16 py-14 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative text-center">
-            <span
-              aria-hidden="true"
-              className="wordmark-editorial-outlined hidden sm:inline-block text-[5.2rem] md:text-[7.2rem] lg:text-[8.6rem] leading-none"
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <ScriptSectionHeader
+              stepBadge="04 · 10 CORE TAKEAWAYS (SPOTLIGHT DECK)"
+              scriptEyebrow="Zero Information Suffocation"
+              headline="What We Learned — Spotlight Deck"
+              align="left"
+              theme="light"
+            />
+
+            {/* Auto-Play Presentation Button */}
+            <button
+              type="button"
+              onClick={() => setAutoPlay((v) => !v)}
+              className="web-only-chrome inline-flex self-start md:self-auto items-center gap-2 rounded-full border-2 border-[#1C1917] bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#1C1917] pill-tactile hover:bg-[#F3EADF] cursor-pointer"
+              style={{ fontFamily: "var(--font-condensed)" }}
             >
-              LEARNED
-            </span>
-            <div className="sm:-mt-6 relative z-10">
-              <ScriptSectionHeader
-                stepBadge="04 · COMPLETE SEMINAR TAKEAWAYS"
-                scriptEyebrow="Zero-Friction Reading"
-                headline="10 Core CloudChain Summit Takeaways"
-                description="All 10 takeaways from the seminar notes are displayed openly by default—use the optional topic pills below to spotlight specific tracks."
-                theme="light"
-              />
-            </div>
+              {autoPlay ? (
+                <>
+                  <Pause className="h-3.5 w-3.5 text-[#EA580C]" />
+                  Pause Auto-Slide
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5 text-[#047857]" />
+                  Auto-Play 10 Slides
+                </>
+              )}
+            </button>
           </div>
 
-          {/* Interactive Category Filter Pills */}
-          <div
-            className="web-only-chrome mt-8 flex flex-wrap items-center justify-center gap-2.5"
-            role="tablist"
-            aria-label="Filter summit takeaways by theme"
-          >
-            {FILTER_TABS.map((tab) => {
-              const isSelected = activeFilter === tab;
-              const count =
-                tab === "All"
-                  ? TAKEAWAYS.length
-                  : TAKEAWAYS.filter((t) => t.category === tab).length;
-
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActiveFilter(tab)}
-                  className={`rounded-full border-2 border-[#1C1917] px-4 py-1.5 text-sm font-extrabold uppercase tracking-wider transition-all cursor-pointer pill-tactile ${
-                    isSelected
-                      ? "bg-[#EA580C] text-white -translate-y-0.5"
-                      : "bg-white text-[#1C1917] hover:bg-[#F3EADF]"
-                  }`}
-                  style={{ fontFamily: "var(--font-condensed)" }}
-                >
-                  {tab} ({count})
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 10 Takeaway Sticker Cards */}
-          <motion.div
-            layout
-            className="mt-9 grid grid-cols-1 md:grid-cols-2 gap-5"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredTakeaways.map((item) => {
-                const styles = CATEGORY_STYLES[item.category];
-                return (
-                  <motion.article
-                    layout
-                    key={item.number}
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.22 }}
-                    className="print-avoid-break relative flex items-start gap-4 rounded-3xl bg-white p-5 sm:p-6 sticker-diecut-dark"
+          {/* Presentation Spotlight (7 cols) + 10-Headline Quick-Scan Playlist (5 cols) */}
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* LEFT 7 COLS: GIANT ACTIVE POSTER SLIDE */}
+            <div className="lg:col-span-7 flex">
+              <div className="stage-obsidian relative flex w-full flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-10 cutout-frame min-h-[430px]">
+                {/* Top Slide Bar */}
+                <div className="relative z-20 flex items-center justify-between gap-2">
+                  <span
+                    className={`rounded-full px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider ${activeStyle.badge}`}
+                    style={{ fontFamily: "var(--font-condensed)" }}
                   >
-                    {/* Die-cut Number Badge */}
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[#1C1917] text-xl font-black shadow-[0_3px_0_#1C1917] ${styles.numBg}`}
-                      style={{ fontFamily: "var(--font-condensed)" }}
-                    >
-                      {item.number}
-                    </div>
+                    {activeTakeaway.category}
+                  </span>
+                  <span
+                    className="text-xs font-bold text-[#FDBA74]"
+                    style={{ fontFamily: "var(--font-mono)" }}
+                  >
+                    INSIGHT {activeTakeaway.number} / 10 · {activeTakeaway.speakerTag}
+                  </span>
+                </div>
 
-                    <div className="min-w-0 flex-1">
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider ${styles.pill}`}
-                        style={{ fontFamily: "var(--font-condensed)" }}
-                      >
-                        {item.category}
-                      </span>
-                      <h3
-                        className="mt-1.5 text-2xl font-extrabold uppercase tracking-tight text-[#1C1917] leading-tight"
-                        style={{ fontFamily: "var(--font-condensed)" }}
-                      >
-                        {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#44403C]">
-                        {item.description}
+                {/* Animated Poster Slide Body */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeTakeaway.number}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -14 }}
+                    transition={{ duration: 0.2 }}
+                    className="relative z-20 my-6"
+                  >
+                    {/* DS-0002 Ghosted Kinetic Echo Headline Behind Card */}
+                    <GhostEchoHeadline
+                      text={activeTakeaway.wordmark}
+                      sizeClass="text-5xl sm:text-7xl"
+                      className="items-start pl-2"
+                    />
+
+                    <div className="iso-card-3d -mt-2 relative z-20 rounded-2xl border-[3.5px] border-[#FAF5EC] bg-[#FAF5EC] p-5 sm:p-7 text-[#1C1917]">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <span
+                            className="inline-block text-xs font-extrabold uppercase tracking-widest text-[#C2410C]"
+                            style={{ fontFamily: "var(--font-mono)" }}
+                          >
+                            TAKEAWAY #{activeTakeaway.number}
+                          </span>
+                          <h3
+                            className="mt-1 text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[#1C1917] leading-none"
+                            style={{ fontFamily: "var(--font-condensed)" }}
+                          >
+                            {activeTakeaway.posterHeadline}
+                          </h3>
+                        </div>
+
+                        {linkedPhoto ? (
+                          <button
+                            type="button"
+                            onClick={() => onOpenLightbox(linkedPhoto.id)}
+                            title={`Zoom ${linkedPhoto.title}`}
+                            className="group relative hidden sm:block h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-[#1C1917] cursor-pointer"
+                          >
+                            <Image
+                              src={linkedPhoto.src}
+                              alt={linkedPhoto.title}
+                              fill
+                              sizes="100px"
+                              className="object-cover group-hover:scale-110 transition-transform"
+                            />
+                            <span className="absolute bottom-1 right-1 rounded bg-black/75 p-0.5 text-white">
+                              <Camera className="h-3 w-3" />
+                            </span>
+                          </button>
+                        ) : null}
+                      </div>
+
+                      <p className="mt-3 text-base sm:text-lg font-medium leading-relaxed text-[#44403C]">
+                        {activeTakeaway.oneLiner}
                       </p>
                     </div>
-                  </motion.article>
-                );
-              })}
-            </AnimatePresence>
-          </motion.div>
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Bottom Controls inside Poster Stage */}
+                <div className="relative z-20 flex items-center justify-between gap-3">
+                  <ScallopedCalloutCloud
+                    label={`#${activeTakeaway.number} KEY LESSON`}
+                    variant={activeStyle.cloud}
+                    tailDirection="none"
+                    className="scale-75 origin-left -my-4 hidden sm:inline-flex"
+                  />
+
+                  <div className="flex items-center gap-2 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAutoPlay(false);
+                        setActiveIdx(
+                          (prev) => (prev - 1 + TAKEAWAYS.length) % TAKEAWAYS.length
+                        );
+                      }}
+                      aria-label="Previous takeaway"
+                      className="inline-flex items-center gap-1 rounded-full border-2 border-[#FAF5EC] bg-white/10 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#FAF5EC] hover:bg-[#EA580C] transition-colors cursor-pointer"
+                      style={{ fontFamily: "var(--font-condensed)" }}
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      Prev
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAutoPlay(false);
+                        setActiveIdx((prev) => (prev + 1) % TAKEAWAYS.length);
+                      }}
+                      aria-label="Next takeaway"
+                      className="inline-flex items-center gap-1 rounded-full border-2 border-[#FAF5EC] bg-[#EA580C] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#C2410C] transition-colors cursor-pointer"
+                      style={{ fontFamily: "var(--font-condensed)" }}
+                    >
+                      Next
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT 5 COLS: 5-SECOND SCANNABLE 10-HEADLINE PLAYLIST */}
+            <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl bg-white p-4 sm:p-5 sticker-diecut-dark">
+              <div className="mb-2 flex items-center justify-between px-2">
+                <span
+                  className="text-xs font-extrabold uppercase tracking-widest text-[#78716C]"
+                  style={{ fontFamily: "var(--font-mono)" }}
+                >
+                  QUICK-SCAN INDEX (ALL 10)
+                </span>
+                <span className="text-[11px] font-semibold text-[#C2410C]">
+                  Click any headline
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
+                {TAKEAWAYS.map((item, idx) => {
+                  const isActive = idx === activeIdx;
+                  const rowTheme = CATEGORY_THEME[item.category];
+                  return (
+                    <button
+                      key={item.number}
+                      type="button"
+                      onClick={() => {
+                        setAutoPlay(false);
+                        setActiveIdx(idx);
+                      }}
+                      className={`flex items-center gap-3 rounded-xl border-2 px-3 py-2 text-left transition-all cursor-pointer ${
+                        isActive
+                          ? `${rowTheme.activeRow} shadow-[0_3px_0_#1C1917]`
+                          : "border-transparent bg-[#FAF5EC] text-[#1C1917] hover:border-[#1C1917]/30 hover:bg-[#F3EADF]"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
+                          isActive
+                            ? "bg-black/25 text-white"
+                            : "bg-[#1C1917] text-[#FAF5EC]"
+                        }`}
+                        style={{ fontFamily: "var(--font-mono)" }}
+                      >
+                        {item.number}
+                      </span>
+                      <span
+                        className="truncate text-base font-extrabold uppercase tracking-wide"
+                        style={{ fontFamily: "var(--font-condensed)" }}
+                      >
+                        {item.shortTitle}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* =====================================================================
-          SECTION 05: IAS SECURITY LENS ("TRUST") & PERSONAL REFLECTION
+          SECTION 05: CONCISE IAS SECURITY TRIAD & PERSONAL SYNTHESIS
          ===================================================================== */}
       <section
         id="ias-lens"
-        className="relative w-full scroll-mt-16 bg-[#F3EADF] border-t-4 border-[#1C1917] py-16 sm:py-24"
+        className="relative w-full scroll-mt-16 bg-[#F3EADF] border-t-4 border-[#1C1917] py-16 sm:py-22"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="print-avoid-break stage-terracotta relative overflow-hidden rounded-3xl p-6 sm:p-10 lg:p-12 cutout-frame">
-            {/* Corner Violet Starburst */}
-            <div className="hidden md:block absolute right-8 top-6 z-30 rotate-12">
+          <div className="print-avoid-break stage-terracotta relative overflow-hidden rounded-3xl p-6 sm:p-10 cutout-frame">
+            {/* DS-0002 Diagonal Cross-Frame Security Caution Ribbon */}
+            <DiagonalTickerRibbon
+              text="IAS SECURITY · ZERO SINGLE POINT OF FAILURE · VERIFY CONSENSUS"
+              variant="amber"
+              className="hidden sm:block absolute -right-20 bottom-6 -rotate-12 z-10 opacity-95"
+            />
+
+            <div className="hidden md:block absolute right-7 top-5 z-30 rotate-12">
               <StarburstStamp topLine="IAS" bottomLine="TRIAD" tone="violet" />
             </div>
 
-            <div className="relative z-20 max-w-3xl text-left">
+            <div className="relative z-20 max-w-2xl text-left">
               <span
-                className="inline-flex items-center gap-2 rounded-full bg-[#FAF5EC] px-3.5 py-1 text-xs font-extrabold uppercase tracking-widest text-[#1C1917] pill-tactile"
+                className="inline-block rounded-full bg-[#FAF5EC] px-3 py-0.5 text-xs font-extrabold uppercase tracking-widest text-[#1C1917]"
                 style={{ fontFamily: "var(--font-mono)" }}
               >
-                05 · INFORMATION ASSURANCE & SECURITY (IAS) PERSPECTIVE
+                05 · INFORMATION ASSURANCE & SECURITY (IAS) LENS
               </span>
-              <p
-                className="mt-3 block text-2xl sm:text-3xl text-[#FED7AA] -rotate-1"
-                style={{ fontFamily: "var(--font-script)" }}
-              >
-                Security Architecture & Trust Models
-              </p>
               <h2
-                className="mt-1 text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-[#FAF5EC] leading-[0.96]"
+                className="mt-2 text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-[#FAF5EC] leading-none"
                 style={{ fontFamily: "var(--font-condensed)" }}
               >
-                Connecting CloudChain Summit to Core IAS Principles
+                Security Principles Across the Summit
               </h2>
             </div>
 
-            {/* 3 IAS Security Triad Cards */}
-            <div className="relative z-20 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="relative z-20 mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
               {IAS_SECURITY_PILLARS.map((pillar, idx) => {
-                const Icon =
-                  idx === 0 ? Lock : idx === 1 ? Server : ShieldAlert;
+                const Icon = idx === 0 ? Lock : idx === 1 ? Server : ShieldAlert;
                 return (
                   <div
                     key={pillar.principle}
-                    className="rounded-2xl bg-[#FAF5EC] p-5 sm:p-6 border-[3px] border-[#1C1917] shadow-[0_6px_0_rgba(22,20,18,0.35)] flex flex-col justify-between"
+                    className="rounded-2xl bg-[#FAF5EC] p-5 border-[3px] border-[#1C1917] shadow-[0_6px_0_rgba(22,20,18,0.38)] transition-transform duration-300 hover:-translate-y-1.5"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className="rounded-full bg-[#6D28D9] px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider text-white"
-                          style={{ fontFamily: "var(--font-condensed)" }}
-                        >
-                          {pillar.principle}
-                        </span>
-                        <Icon
-                          className="h-5 w-5 text-[#C2410C]"
-                          aria-hidden="true"
-                        />
-                      </div>
-
-                      <h3
-                        className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-[#1C1917] leading-tight"
+                    <div className="flex items-center justify-between">
+                      <span
+                        className="rounded-full bg-[#6D28D9] px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-white"
                         style={{ fontFamily: "var(--font-condensed)" }}
                       >
-                        {pillar.title}
-                      </h3>
-                      <p className="mt-1 text-xs font-bold text-[#C2410C]">
-                        {pillar.sessionRef}
-                      </p>
-                      <p className="mt-3 text-sm leading-relaxed text-[#44403C]">
-                        {pillar.analysis}
-                      </p>
+                        {pillar.principle}
+                      </span>
+                      <Icon className="h-4 w-4 text-[#C2410C]" />
                     </div>
+                    <h3
+                      className="mt-2.5 text-2xl font-extrabold uppercase tracking-tight text-[#1C1917]"
+                      style={{ fontFamily: "var(--font-condensed)" }}
+                    >
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-0.5 text-[11px] font-bold text-[#C2410C]">
+                      {pillar.sessionRef}
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-[#44403C]">
+                      {pillar.summary}
+                    </p>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Student Personal Reflection Block */}
-          <div className="print-avoid-break relative mt-10 rounded-3xl bg-white p-6 sm:p-10 sticker-diecut-dark">
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-              <div className="max-w-4xl">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#FFEDD5] px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#9A3412]">
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  {STUDENT_REFLECTION.eyebrow}
-                </div>
+          {/* Concise Poster Reflection Slide */}
+          <div className="print-avoid-break mt-8 rounded-3xl bg-white p-6 sm:p-9 sticker-diecut-dark grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#9A3412]">
+                <BookOpen className="h-3.5 w-3.5" />
+                {STUDENT_REFLECTION.eyebrow}
+              </span>
+              <h3
+                className="mt-2.5 text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[#1C1917]"
+                style={{ fontFamily: "var(--font-condensed)" }}
+              >
+                {STUDENT_REFLECTION.headline}
+              </h3>
+              <p className="mt-3 text-base sm:text-lg font-bold text-[#C2410C] leading-snug">
+                {STUDENT_REFLECTION.quote}
+              </p>
+              <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#44403C]">
+                {STUDENT_REFLECTION.body}
+              </p>
+              <p
+                className="mt-4 text-lg font-extrabold uppercase tracking-wider text-[#1C1917]"
+                style={{ fontFamily: "var(--font-condensed)" }}
+              >
+                — {STUDENT_REFLECTION.signOff}
+              </p>
+            </div>
 
-                <h3
-                  className="mt-3 text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[#1C1917]"
-                  style={{ fontFamily: "var(--font-condensed)" }}
-                >
-                  {STUDENT_REFLECTION.headline}
-                </h3>
-
-                <div className="mt-4 space-y-4 text-sm sm:text-base leading-relaxed text-[#44403C]">
-                  {STUDENT_REFLECTION.paragraphs.map((p) => (
-                    <p key={p}>{p}</p>
-                  ))}
-                </div>
-
-                <p
-                  className="mt-6 text-lg font-extrabold uppercase tracking-wider text-[#1C1917]"
-                  style={{ fontFamily: "var(--font-condensed)" }}
-                >
-                  — {STUDENT_REFLECTION.signOff}
-                </p>
-              </div>
-
-              <div className="hidden lg:flex shrink-0 self-center">
-                <ScallopedCalloutCloud
-                  label="CLOUD + WEB3 + IAS"
-                  sublabel="SBIT-4F SYNTHESIS"
-                  variant="ember"
-                  tailDirection="left"
-                  className="rotate-2"
-                />
-              </div>
+            <div className="lg:col-span-4 flex justify-center">
+              <ScallopedCalloutCloud
+                label="CLOUD + WEB3 + IAS"
+                sublabel="SBIT-4F REFLECTION"
+                variant="ember"
+                tailDirection="left"
+                className="rotate-2"
+              />
             </div>
           </div>
         </div>

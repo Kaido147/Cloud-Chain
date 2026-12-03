@@ -215,13 +215,26 @@
     "lg": "0 14px 28px -4px rgba(22, 20, 18, 0.14)",
     "sticker": "0 6px 0 rgba(22, 20, 18, 0.28), 0 14px 24px rgba(22, 20, 18, 0.20)",
     "cutout": "0 28px 54px -12px rgba(22, 20, 18, 0.48)",
-    "pill": "0 3px 0 rgba(22, 20, 18, 0.18)"
+    "pill": "0 3px 0 rgba(22, 20, 18, 0.18)",
+    "isometric": "-18px 24px 36px -8px rgba(22, 20, 18, 0.45), -6px 8px 0 rgba(22, 20, 18, 0.22)",
+    "floorContact": "0 26px 24px -10px rgba(12, 8, 5, 0.65)"
   },
   "transforms": {
     "tiltLeft": "-3deg",
     "tiltRight": "3.5deg",
     "tiltSubtle": "-1.5deg",
-    "scriptSlant": "-4deg"
+    "scriptSlant": "-4deg",
+    "perspectiveStage": "1400px",
+    "perspectiveCard": "1100px",
+    "isoCard": "perspective(1100px) rotateX(8deg) rotateY(-10deg) rotateZ(-1.5deg)",
+    "peekNextSlide": "translate3d(28px, 0, -60px) rotateY(-8deg) scale(0.95)",
+    "tapePrimary": "-14deg",
+    "tapeSecondary": "11deg"
+  },
+  "mosaic": {
+    "columns": 3,
+    "hairlineGap": "3px",
+    "dividerColor": "#FAF5EC"
   },
   "breakpoints": {
     "xs": "480px",

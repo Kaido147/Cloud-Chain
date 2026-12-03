@@ -329,3 +329,111 @@ export function ScriptSectionHeader({
     </div>
   );
 }
+
+/**
+ * DS-0002 Atom: Unified bottom-center campaign micro-signet ("SBIT-4F / CLOUDCHAIN '26")
+ * anchoring every tile in the 3x3 Editorial Poster Mosaic.
+ */
+export function PosterMicroSignet({
+  tone = "light",
+  className = "",
+}: {
+  tone?: "light" | "dark";
+  className?: string;
+}) {
+  const color = tone === "light" ? "text-[#FAF5EC]" : "text-[#1C1917]";
+  return (
+    <div
+      className={`pointer-events-none flex flex-col items-center justify-center leading-none select-none ${color} ${className}`}
+    >
+      <span
+        className="text-[8px] font-bold uppercase tracking-[0.22em] opacity-80"
+        style={{ fontFamily: "var(--font-mono)" }}
+      >
+        SBIT-4F · QCU
+      </span>
+      <span
+        className="mt-0.5 text-[11px] font-black uppercase tracking-wider"
+        style={{ fontFamily: "var(--font-display)" }}
+      >
+        CLOUDCHAIN
+      </span>
+    </div>
+  );
+}
+
+/**
+ * DS-0002 Atom: Kinetic Ghost-Echo Headline (solid foreground condensed type
+ * flanked vertically by low-opacity tonal ghost repeats).
+ */
+export function GhostEchoHeadline({
+  text,
+  sizeClass = "text-4xl sm:text-5xl",
+  className = "",
+}: {
+  text: string;
+  sizeClass?: string;
+  className?: string;
+}) {
+  return (
+    <div className={`relative flex flex-col items-center leading-[0.84] select-none ${className}`}>
+      <span
+        aria-hidden="true"
+        className={`${sizeClass} font-extrabold uppercase tracking-tight text-[#FAF5EC]/12 -mb-2`}
+        style={{ fontFamily: "var(--font-condensed)" }}
+      >
+        {text}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`${sizeClass} font-extrabold uppercase tracking-tight text-[#FAF5EC]/24 -mb-1.5`}
+        style={{ fontFamily: "var(--font-condensed)" }}
+      >
+        {text}
+      </span>
+      <span
+        className={`relative z-10 ${sizeClass} font-extrabold uppercase tracking-tight text-[#FAF5EC] drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)]`}
+        style={{ fontFamily: "var(--font-condensed)" }}
+      >
+        {text}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`${sizeClass} font-extrabold uppercase tracking-tight text-[#FAF5EC]/16 -mt-1.5`}
+        style={{ fontFamily: "var(--font-condensed)" }}
+      >
+        {text}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * DS-0002 Atom: Angled architectural caution / highlight ticker ribbon slicing across corners.
+ */
+export function DiagonalTickerRibbon({
+  text,
+  variant = "amber",
+  className = "",
+}: {
+  text: string;
+  variant?: "amber" | "violet";
+  className?: string;
+}) {
+  const styles =
+    variant === "amber"
+      ? "bg-[#F59E0B] text-[#161412] border-y-2 border-[#161412]"
+      : "bg-[#6D28D9] text-[#FAF5EC] border-y-2 border-[#FAF5EC]";
+
+  const repeated = `${text}  •  ${text}  •  ${text}  •  ${text}`;
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none whitespace-nowrap py-1 px-4 text-[11px] font-black uppercase tracking-[0.18em] shadow-md select-none ${styles} ${className}`}
+      style={{ fontFamily: "var(--font-condensed)" }}
+    >
+      {repeated}
+    </div>
+  );
+}

@@ -2,393 +2,256 @@
 
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { CheckCircle2, MessageSquarePlus, Send, Sparkles } from "lucide-react";
-import type { CommentItem, ReactionKey, ReactionsMap } from "@/lib/validations";
+import { ArrowUp, Check, Printer, RotateCcw, Sparkles } from "lucide-react";
 import { ScriptSectionHeader } from "@/components/poster/PosterPrimitives";
 
-const REACTION_OPTIONS: Array<{
-  key: ReactionKey;
+type ReactionId = "clear_slides" | "creative_vibe" | "verified_proof" | "strong_ias";
+
+const REACTIONS: Array<{
+  id: ReactionId;
   emoji: string;
   label: string;
-  activeBg: string;
+  baseCount: number;
+  activeClass: string;
 }> = [
   {
-    key: "well_documented",
-    emoji: "👏",
-    label: "Well Documented",
-    activeBg: "bg-[#EA580C] text-white",
-  },
-  {
-    key: "clear_takeaways",
-    emoji: "💡",
-    label: "Clear Takeaways",
-    activeBg: "bg-[#6D28D9] text-white",
-  },
-  {
-    key: "creative_design",
+    id: "creative_vibe",
     emoji: "🔥",
-    label: "Creative Poster Design",
-    activeBg: "bg-[#C2410C] text-white",
+    label: "Creative Poster Vibe",
+    baseCount: 24,
+    activeClass: "bg-[#EA580C] text-white",
   },
   {
-    key: "verified_proof",
+    id: "clear_slides",
+    emoji: "💡",
+    label: "Clean Slide Pacing",
+    baseCount: 19,
+    activeClass: "bg-[#6D28D9] text-white",
+  },
+  {
+    id: "verified_proof",
     emoji: "🎓",
     label: "Verified Attendance",
-    activeBg: "bg-[#047857] text-white",
+    baseCount: 21,
+    activeClass: "bg-[#047857] text-white",
+  },
+  {
+    id: "strong_ias",
+    emoji: "🔐",
+    label: "Strong IAS Security Lens",
+    baseCount: 16,
+    activeClass: "bg-[#C2410C] text-white",
   },
 ];
 
-const INITIAL_REACTIONS: ReactionsMap = {
-  well_documented: 14,
-  clear_takeaways: 11,
-  creative_design: 18,
-  verified_proof: 12,
-};
+const QUICK_STAMPS = [
+  "⭐ Ready for Grading",
+  "👏 Breathable Presentation Flow",
+  "📸 Great Live Stage Proof",
+  "⚡ Zero-Clutter Takeaways",
+] as const;
 
-function formatDateLabel(iso: string): string {
-  const parsed = Date.parse(iso);
-  if (Number.isNaN(parsed)) return "Recently";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(parsed));
-}
+const STORAGE_KEY = "cloudchain_static_reactions_v2";
 
 export function FeedbackWall() {
-  const [reactions, setReactions] = useState<ReactionsMap>(INITIAL_REACTIONS);
-  const [clickedKeys, setClickedKeys] = useState<Record<string, boolean>>({});
-  const [comments, setComments] = useState<CommentItem[]>([]);
-  const [loadedComments, setLoadedComments] = useState(false);
-
-  const [authorName, setAuthorName] = useState("");
-  const [authorRole, setAuthorRole] = useState("Instructor / Reviewer");
-  const [message, setMessage] = useState("");
-  const [website, setWebsite] = useState(""); // honeypot
-  const [submitting, setSubmitting] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [tapped, setTapped] = useState<Record<ReactionId, boolean>>({
+    creative_vibe: false,
+    clear_slides: false,
+    verified_proof: false,
+    strong_ias: false,
+  });
+  const [selectedStamp, setSelectedStamp] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    Promise.all([
-      fetch("/api/reactions").then((r) => (r.ok ? r.json() : null)),
-      fetch("/api/comments").then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([rxData, cmData]) => {
-        if (cancelled) return;
-        try {
-          const saved = window.localStorage.getItem("cloudchain_reactions_v1");
-          if (saved) {
-            setClickedKeys(JSON.parse(saved) as Record<string, boolean>);
+    queueMicrotask(() => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as {
+            tapped?: Partial<Record<ReactionId, boolean>>;
+            stamp?: string | null;
+          };
+          if (parsed.tapped) {
+            setTapped((prev) => ({ ...prev, ...parsed.tapped }));
           }
-        } catch {
-          // ignore storage restrictions
+          if (parsed.stamp) {
+            setSelectedStamp(parsed.stamp);
+          }
         }
-        if (rxData?.reactions) {
-          setReactions(rxData.reactions as ReactionsMap);
-        }
-        if (Array.isArray(cmData?.comments)) {
-          setComments(cmData.comments as CommentItem[]);
-        }
-        setLoadedComments(true);
-      })
-      .catch(() => {
-        if (!cancelled) setLoadedComments(true);
-      });
-
-    return () => {
-      cancelled = true;
-    };
+      } catch {
+        // ignore localStorage restrictions
+      }
+    });
   }, []);
 
-  const handleReaction = async (key: ReactionKey) => {
-    setReactions((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
-    const nextClicked = { ...clickedKeys, [key]: true };
-    setClickedKeys(nextClicked);
+  const persistState = (
+    nextTapped: Record<ReactionId, boolean>,
+    nextStamp: string | null
+  ) => {
     try {
       window.localStorage.setItem(
-        "cloudchain_reactions_v1",
-        JSON.stringify(nextClicked)
+        STORAGE_KEY,
+        JSON.stringify({ tapped: nextTapped, stamp: nextStamp })
       );
     } catch {
       // ignore
     }
-
-    try {
-      const res = await fetch("/api/reactions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.reactions) {
-          setReactions(data.reactions as ReactionsMap);
-        }
-      }
-    } catch {
-      // Keep optimistic count
-    }
   };
 
-  const handleSubmitComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-    setStatusMessage(null);
-
-    const trimmed = message.trim();
-    if (trimmed.length < 3) {
-      setErrorMessage("Please enter at least 3 characters for your note.");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/comments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          authorName: authorName.trim() || "Anonymous Reviewer",
-          authorRole,
-          message: trimmed,
-          website,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMessage(data?.error ?? "Unable to save feedback right now.");
-      } else if (data?.comment) {
-        setComments((prev) => [data.comment as CommentItem, ...prev]);
-        setMessage("");
-        setStatusMessage("Thank you! Your note has been posted to the showcase.");
-      }
-    } catch {
-      setErrorMessage("Network error while saving note. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
+  const toggleReaction = (id: ReactionId) => {
+    const next = { ...tapped, [id]: !tapped[id] };
+    setTapped(next);
+    persistState(next, selectedStamp);
   };
+
+  const handleSelectStamp = (stamp: string) => {
+    const next = selectedStamp === stamp ? null : stamp;
+    setSelectedStamp(next);
+    persistState(tapped, next);
+  };
+
+  const handleReset = () => {
+    const clean: Record<ReactionId, boolean> = {
+      creative_vibe: false,
+      clear_slides: false,
+      verified_proof: false,
+      strong_ias: false,
+    };
+    setTapped(clean);
+    setSelectedStamp(null);
+    persistState(clean, null);
+  };
+
+  const hasAnySelection =
+    Boolean(selectedStamp) || Object.values(tapped).some(Boolean);
 
   return (
     <section
       id="feedback"
-      className="web-only-chrome surface-parchment-grid relative w-full scroll-mt-16 border-t-4 border-[#1C1917] py-16 sm:py-24"
+      className="web-only-chrome surface-parchment-grid relative w-full scroll-mt-16 border-t-4 border-[#1C1917] py-16 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
         <ScriptSectionHeader
-          stepBadge="06 · ZERO-FRICTION REACTIONS & REVIEWER WALL"
-          scriptEyebrow="No Login Required"
-          headline="One-Click Reactions & Reviewer Notes"
-          description="Visiting instructors, panelists, and SBIT-4F classmates can react in a single tap or leave quick feedback below."
+          stepBadge="06 · END OF PRESENTATION DECK"
+          scriptEyebrow="Interactive Finale"
+          headline="Tap a Sticker Reaction or Save as PDF"
+          description="100% static & instant—tap any sticker badge to react to this showcase or export a clean copy."
           theme="light"
         />
 
-        {/* 1-Click Reaction Sticker Bar */}
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
-          {REACTION_OPTIONS.map((opt) => {
-            const isTapped = Boolean(clickedKeys[opt.key]);
+        {/* Interactive Sticker Reaction Pills */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+          {REACTIONS.map((item) => {
+            const isActive = tapped[item.id];
+            const count = item.baseCount + (isActive ? 1 : 0);
+
             return (
               <motion.button
-                key={opt.key}
+                key={item.id}
                 type="button"
-                whileTap={{ scale: 0.94 }}
-                onClick={() => handleReaction(opt.key)}
+                whileTap={{ scale: 0.93 }}
+                onClick={() => toggleReaction(item.id)}
+                aria-pressed={isActive}
                 className={`inline-flex items-center gap-2.5 rounded-full border-[3px] border-[#1C1917] px-5 py-2.5 text-sm sm:text-base font-extrabold uppercase tracking-wider transition-all cursor-pointer shadow-[0_4px_0_#1C1917] hover:-translate-y-0.5 ${
-                  isTapped
-                    ? opt.activeBg
+                  isActive
+                    ? item.activeClass
                     : "bg-white text-[#1C1917] hover:bg-[#F3EADF]"
                 }`}
                 style={{ fontFamily: "var(--font-condensed)" }}
               >
                 <span className="text-lg leading-none" aria-hidden="true">
-                  {opt.emoji}
+                  {item.emoji}
                 </span>
-                <span>{opt.label}</span>
+                <span>{item.label}</span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                    isTapped
+                    isActive
                       ? "bg-black/25 text-white"
                       : "bg-[#F3EADF] text-[#1C1917]"
                   }`}
                   style={{ fontFamily: "var(--font-mono)" }}
                 >
-                  {reactions[opt.key] ?? 0}
+                  {count}
                 </span>
               </motion.button>
             );
           })}
         </div>
 
-        {/* Form + Recent Notes Grid */}
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Quick Feedback Form */}
-          <form
-            onSubmit={handleSubmitComment}
-            className="lg:col-span-5 rounded-3xl bg-white p-6 sm:p-7 sticker-diecut-dark"
-          >
-            <div className="flex items-center gap-2 text-[#C2410C]">
-              <MessageSquarePlus className="h-5 w-5" aria-hidden="true" />
-              <h3
-                className="text-2xl font-extrabold uppercase tracking-wide text-[#1C1917]"
-                style={{ fontFamily: "var(--font-condensed)" }}
-              >
-                Leave a Quick Note
-              </h3>
-            </div>
-            <p className="mt-1 text-xs sm:text-sm text-[#57534E]">
-              Optional name & role—no account or sign-in needed.
-            </p>
+        {/* Interactive Quick Review Stamp Selector */}
+        <div className="mt-8 rounded-3xl bg-white p-6 sm:p-8 sticker-diecut-dark">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-widest text-[#78716C]">
+            <Sparkles className="h-4 w-4 text-[#EA580C]" />
+            <span style={{ fontFamily: "var(--font-mono)" }}>
+              DROP A QUICK REVIEWER STAMP ON THIS DECK
+            </span>
+          </div>
 
-            {/* Hidden Honeypot */}
-            <div className="hidden" aria-hidden="true">
-              <label htmlFor="visitor-website">Website</label>
-              <input
-                id="visitor-website"
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-              />
-            </div>
-
-            <div className="mt-4 space-y-3.5">
-              <div>
-                <label
-                  htmlFor="author-name"
-                  className="block text-xs font-extrabold uppercase tracking-wider text-[#44403C]"
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            {QUICK_STAMPS.map((stamp) => {
+              const active = selectedStamp === stamp;
+              return (
+                <button
+                  key={stamp}
+                  type="button"
+                  onClick={() => handleSelectStamp(stamp)}
+                  aria-pressed={active}
+                  className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#1C1917] px-4 py-2 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                    active
+                      ? "bg-[#161412] text-[#FDBA74] -rotate-1 scale-105"
+                      : "bg-[#FAF5EC] text-[#1C1917] hover:bg-[#F3EADF]"
+                  }`}
+                  style={{ fontFamily: "var(--font-condensed)" }}
                 >
-                  Name (Optional)
-                </label>
-                <input
-                  id="author-name"
-                  type="text"
-                  maxLength={80}
-                  placeholder="e.g., Prof. Santos / SBIT-4F Peer"
-                  value={authorName}
-                  onChange={(e) => setAuthorName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border-2 border-[#1C1917]/25 bg-[#FAF5EC] px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
-                />
-              </div>
+                  {active ? <Check className="h-3.5 w-3.5 text-[#10B981]" /> : null}
+                  {stamp}
+                </button>
+              );
+            })}
+          </div>
 
-              <div>
-                <label
-                  htmlFor="author-role"
-                  className="block text-xs font-extrabold uppercase tracking-wider text-[#44403C]"
-                >
-                  Role
-                </label>
-                <select
-                  id="author-role"
-                  value={authorRole}
-                  onChange={(e) => setAuthorRole(e.target.value)}
-                  className="mt-1 w-full rounded-xl border-2 border-[#1C1917]/25 bg-[#FAF5EC] px-3.5 py-2.5 text-sm font-medium text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
-                >
-                  <option value="Instructor / Reviewer">Instructor / Reviewer</option>
-                  <option value="SBIT-4F Classmate">SBIT-4F Classmate</option>
-                  <option value="QCU Student">QCU Student</option>
-                  <option value="Guest Visitor">Guest Visitor</option>
-                </select>
-              </div>
+          {selectedStamp ? (
+            <motion.p
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-4 text-sm font-bold text-[#047857]"
+            >
+              Stamped on your browser: “{selectedStamp}” — Thank you for reviewing Carl V. Arbolado’s showcase!
+            </motion.p>
+          ) : null}
 
-              <div>
-                <label
-                  htmlFor="feedback-message"
-                  className="block text-xs font-extrabold uppercase tracking-wider text-[#44403C]"
-                >
-                  Comment or Evaluation Note *
-                </label>
-                <textarea
-                  id="feedback-message"
-                  required
-                  rows={3}
-                  maxLength={600}
-                  placeholder="Share a quick thought on the seminar takeaways or showcase..."
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  className="mt-1 w-full rounded-xl border-2 border-[#1C1917]/25 bg-[#FAF5EC] px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
-                />
-              </div>
+          {/* Deck Action Footer Buttons */}
+          <div className="mt-7 pt-5 border-t border-[#1C1917]/10 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 rounded-full border-2 border-[#1C1917] bg-[#EA580C] px-5 py-2.5 text-sm font-extrabold uppercase tracking-wider text-white pill-tactile hover:bg-[#C2410C] cursor-pointer"
+              style={{ fontFamily: "var(--font-condensed)" }}
+            >
+              <Printer className="h-4 w-4" />
+              Print / Export PDF
+            </button>
 
-              {errorMessage ? (
-                <p className="rounded-xl bg-[#FEF2F2] border border-[#DC2626]/30 px-3 py-2 text-xs font-semibold text-[#DC2626]">
-                  {errorMessage}
-                </p>
-              ) : null}
+            <a
+              href="#top"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-[#1C1917] bg-white px-5 py-2.5 text-sm font-extrabold uppercase tracking-wider text-[#1C1917] pill-tactile hover:bg-[#F3EADF]"
+              style={{ fontFamily: "var(--font-condensed)" }}
+            >
+              <ArrowUp className="h-4 w-4 text-[#6D28D9]" />
+              Back to Cover Slide
+            </a>
 
-              {statusMessage ? (
-                <p className="flex items-center gap-1.5 rounded-xl bg-[#ECFDF5] border border-[#047857]/30 px-3 py-2 text-xs font-semibold text-[#047857]">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {statusMessage}
-                </p>
-              ) : null}
-
+            {hasAnySelection ? (
               <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1C1917] bg-[#EA580C] px-5 py-3 text-base font-extrabold uppercase tracking-wider text-white pill-tactile hover:bg-[#C2410C] disabled:opacity-60 cursor-pointer"
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#1C1917]/25 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-[#57534E] hover:text-[#1C1917] cursor-pointer"
                 style={{ fontFamily: "var(--font-condensed)" }}
               >
-                <Send className="h-4 w-4" aria-hidden="true" />
-                {submitting ? "Posting Note..." : "Post Feedback Note"}
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset Stamps
               </button>
-            </div>
-          </form>
-
-          {/* Recent Comments Feed */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center justify-between">
-              <p
-                className="text-xs font-extrabold uppercase tracking-widest text-[#78716C]"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                RECENT VISITOR & PEER NOTES ({comments.length})
-              </p>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857]">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Live Feed
-              </span>
-            </div>
-
-            {!loadedComments && comments.length === 0 ? (
-              <div className="rounded-3xl bg-white p-6 border-2 border-[#1C1917]/15 text-sm text-[#78716C]">
-                Loading visitor notes...
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {comments.map((item) => (
-                  <article
-                    key={item.id}
-                    className="rounded-3xl bg-white p-5 sm:p-6 border-[3px] border-[#1C1917] shadow-[0_4px_0_#1C1917]"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="text-lg font-extrabold uppercase tracking-wide text-[#1C1917]"
-                          style={{ fontFamily: "var(--font-condensed)" }}
-                        >
-                          {item.authorName}
-                        </span>
-                        <span className="rounded-full bg-[#F5F3FF] px-2.5 py-0.5 text-[11px] font-bold text-[#6D28D9]">
-                          {item.authorRole}
-                        </span>
-                      </div>
-                      <span
-                        className="text-xs text-[#78716C]"
-                        style={{ fontFamily: "var(--font-mono)" }}
-                      >
-                        {formatDateLabel(item.createdAt)}
-                      </span>
-                    </div>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#44403C]">
-                      {item.message}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            )}
+            ) : null}
           </div>
         </div>
       </div>

@@ -136,6 +136,19 @@
   --tilt-subtle: -1.5deg;
   --tilt-script: -4deg;
 
+  /* DS-0002 v2.0: 3D Perspective, Studio Gradients & Editorial Mosaic */
+  --perspective-stage: 1400px;
+  --perspective-card: 1100px;
+  --transform-iso-card: perspective(1100px) rotateX(8deg) rotateY(-10deg) rotateZ(-1.5deg);
+  --transform-peek-next: translate3d(28px, 0, -60px) rotateY(-8deg) scale(0.95);
+  --gradient-studio-ember: radial-gradient(circle at 50% 38%, #F97316 0%, #EA580C 48%, #9A3412 100%);
+  --gradient-iso-split: linear-gradient(148deg, #F5DEC4 0%, #F5DEC4 52%, #C2410C 52.2%, #7C2D12 100%);
+  --shadow-isometric: -18px 24px 36px -8px rgba(22, 20, 18, 0.45), -6px 8px 0 rgba(22, 20, 18, 0.22);
+  --shadow-floor-contact: 0 26px 24px -10px rgba(12, 8, 5, 0.65);
+  --mosaic-hairline: 3px;
+  --tape-angle-primary: -14deg;
+  --tape-angle-secondary: 11deg;
+
   /* 5-Plane Poster Z-Index Stack */
   --z-stage-canvas: 0;
   --z-stage-wordmark: 10;

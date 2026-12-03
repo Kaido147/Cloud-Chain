@@ -6,11 +6,11 @@ import { Award, Download, Printer } from "lucide-react";
 
 const NAV_ITEMS = [
   { id: "proof", label: "01 · Proof" },
-  { id: "chronology", label: "02 · Chronology" },
+  { id: "chronology", label: "02 · Slide Deck" },
   { id: "ecosystem", label: "03 · Stack" },
-  { id: "takeaways", label: "04 · 10 Takeaways" },
+  { id: "takeaways", label: "04 · Takeaways" },
   { id: "ias-lens", label: "05 · IAS Lens" },
-  { id: "feedback", label: "06 · Feedback" },
+  { id: "feedback", label: "06 · Finale" },
 ];
 
 export function StickyShowcaseHeader() {
