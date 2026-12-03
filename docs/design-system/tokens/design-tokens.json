@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "name": "CloudChain Poster-Deck Design System",
+    "version": "1.0.0",
+    "style": "playful-editorial",
+    "owner": "Carl V. Arbolado (SBIT-4F)",
+    "generated": "2026-12-03",
+    "note": "Adopts layered poster-slide composition mechanics (monumental outlined backdrop type, foreground cutouts, die-cut stickers, curved wave ribbons) paired with an original CloudChain Ember, Obsidian & Parchment palette."
+  },
+  "colors": {
+    "primary": {
+      "50": "#FFF7ED",
+      "100": "#FFEDD5",
+      "200": "#FED7AA",
+      "300": "#FDBA74",
+      "400": "#FB923C",
+      "500": "#EA580C",
+      "600": "#C2410C",
+      "700": "#9A3412",
+      "800": "#7C2D12",
+      "900": "#431407",
+      "DEFAULT": "#EA580C"
+    },
+    "secondary": {
+      "50": "#F5F3FF",
+      "100": "#EDE9FE",
+      "200": "#DDD6FE",
+      "300": "#C4B5FD",
+      "400": "#A78BFA",
+      "500": "#7C3AED",
+      "600": "#6D28D9",
+      "700": "#5B21B6",
+      "800": "#4C1D95",
+      "900": "#2E1065",
+      "DEFAULT": "#6D28D9"
+    },
+    "accent": {
+      "emerald": "#047857",
+      "emeraldLight": "#10B981",
+      "saffron": "#D97706",
+      "terracotta": "#C2410C"
+    },
+    "stage": {
+      "obsidian": "#161412",
+      "obsidianGlow": "#292018",
+      "terracotta": "#9A3412",
+      "terracottaGlow": "#C2410C",
+      "parchment": "#FAF5EC",
+      "parchmentWarm": "#F3EADF",
+      "stickerOutline": "#FAF5EC"
+    },
+    "neutral": {
+      "50": "#FAFAF9",
+      "100": "#F5F5F4",
+      "200": "#E7E5E4",
+      "300": "#D6D3D1",
+      "400": "#A8A29E",
+      "500": "#78716C",
+      "600": "#57534E",
+      "700": "#44403C",
+      "800": "#292524",
+      "900": "#1C1917",
+      "DEFAULT": "#78716C"
+    },
+    "semantic": {
+      "success": {
+        "base": "#047857",
+        "light": "#10B981",
+        "dark": "#065F46",
+        "contrast": "#FFFFFF"
+      },
+      "warning": {
+        "base": "#B45309",
+        "light": "#F59E0B",
+        "dark": "#92400E",
+        "contrast": "#FFFFFF"
+      },
+      "error": {
+        "base": "#DC2626",
+        "light": "#EF4444",
+        "dark": "#991B1B",
+        "contrast": "#FFFFFF"
+      },
+      "info": {
+        "base": "#6D28D9",
+        "light": "#8B5CF6",
+        "dark": "#5B21B6",
+        "contrast": "#FFFFFF"
+      }
+    },
+    "surface": {
+      "background": "#FAF5EC",
+      "foreground": "#1C1917",
+      "card": "#FFFFFF",
+      "overlay": "rgba(22, 20, 18, 0.65)",
+      "divider": "#E7E5E4"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "display": "'Archivo Black', 'Syne', Impact, sans-serif",
+      "condensed": "'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif",
+      "script": "'Kaushan Script', 'Caveat', cursive",
+      "sans": "'Plus Jakarta Sans', 'Poppins', system-ui, sans-serif",
+      "mono": "'JetBrains Mono', 'Source Code Pro', monospace"
+    },
+    "fontSize": {
+      "xs": "10px",
+      "sm": "13px",
+      "base": "16px",
+      "lg": "20px",
+      "xl": "25px",
+      "2xl": "31px",
+      "3xl": "39px",
+      "4xl": "49px",
+      "5xl": "61px",
+      "stageWordmark": "168px"
+    },
+    "fluid": {
+      "stageWordmark": "clamp(4.5rem, 13.5vw, 11.5rem)",
+      "h1": "clamp(2.25rem, 1.2rem + 3.2vw, 3.815rem)",
+      "h2": "clamp(1.75rem, 1rem + 2.2vw, 3.0625rem)",
+      "h3": "clamp(1.375rem, 1rem + 1.2vw, 1.9375rem)",
+      "ribbon": "clamp(1rem, 0.8rem + 1.1vw, 1.625rem)",
+      "body": "clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem)"
+    },
+    "fontWeight": {
+      "normal": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700,
+      "extrabold": 800,
+      "black": 900
+    },
+    "lineHeight": {
+      "monumental": 0.86,
+      "none": 1,
+      "tight": 1.15,
+      "snug": 1.3,
+      "normal": 1.5,
+      "relaxed": 1.625
+    },
+    "letterSpacing": {
+      "monumental": "-0.03em",
+      "tight": "-0.02em",
+      "normal": "0",
+      "condensed": "0.03em",
+      "wider": "0.06em",
+      "widest": "0.12em"
+    },
+    "stroke": {
+      "wordmarkWidth": "5px",
+      "wordmarkColor": "#FAF5EC",
+      "stickerTextWidth": "2px"
+    }
+  },
+  "spacing": {
+    "0": "0px",
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "20px",
+    "6": "24px",
+    "7": "32px",
+    "8": "40px",
+    "9": "48px",
+    "10": "56px",
+    "11": "64px",
+    "12": "72px",
+    "13": "80px",
+    "14": "96px",
+    "15": "112px",
+    "16": "128px",
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "40px",
+    "2xl": "72px",
+    "3xl": "128px"
+  },
+  "slideCanvas": {
+    "aspectRatio": "16 / 9",
+    "width": "1440px",
+    "height": "810px",
+    "safePaddingX": "48px",
+    "safePaddingY": "40px",
+    "columns": 12,
+    "gutter": "24px",
+    "stageSplitUpper": "68%",
+    "stageSplitLower": "32%"
+  },
+  "borders": {
+    "radius": {
+      "none": "0px",
+      "sm": "8px",
+      "DEFAULT": "16px",
+      "md": "20px",
+      "lg": "24px",
+      "xl": "32px",
+      "full": "9999px"
+    },
+    "width": {
+      "thin": "1px",
+      "medium": "2px",
+      "sticker": "4px",
+      "cutout": "5px"
+    }
+  },
+  "shadows": {
+    "none": "none",
+    "sm": "0 2px 4px rgba(22, 20, 18, 0.06)",
+    "md": "0 6px 14px -2px rgba(22, 20, 18, 0.10)",
+    "lg": "0 14px 28px -4px rgba(22, 20, 18, 0.14)",
+    "sticker": "0 6px 0 rgba(22, 20, 18, 0.28), 0 14px 24px rgba(22, 20, 18, 0.20)",
+    "cutout": "0 28px 54px -12px rgba(22, 20, 18, 0.48)",
+    "pill": "0 3px 0 rgba(22, 20, 18, 0.18)"
+  },
+  "transforms": {
+    "tiltLeft": "-3deg",
+    "tiltRight": "3.5deg",
+    "tiltSubtle": "-1.5deg",
+    "scriptSlant": "-4deg"
+  },
+  "breakpoints": {
+    "xs": "480px",
+    "sm": "640px",
+    "md": "768px",
+    "lg": "1024px",
+    "xl": "1280px",
+    "2xl": "1536px"
+  },
+  "zIndex": {
+    "stageCanvas": 0,
+    "stageWordmark": 10,
+    "stageHeroCutout": 20,
+    "stageWaveDivider": 25,
+    "stageSticker": 30,
+    "stageCornerChrome": 40,
+    "stickyNav": 1020,
+    "lightboxModal": 1040
+  }
+}
