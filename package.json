@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "export:deck": "node scripts/export-deck.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.86.0",
